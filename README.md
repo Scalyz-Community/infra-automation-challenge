@@ -1,184 +1,130 @@
-# 🧩 Automate Server Bootstrap & App Deployment
 
-**Scalyz 30 Days Job-Ready Challenge — Chapter 2: Automation & Infrastructure-as-Code**
+#Design by MBETSI KWEGNA Didier
+# Infra Automation Challenge – Ansible
 
----
+## 📌 Project Overview
+This project automates the provisioning and deployment of a sample containerized application on fresh **Ubuntu 24.04** servers.  
+It addresses the need for faster, consistent, and error-free deployments across multiple environments.
 
-## 📖 About This Assignment
-
-This project is part of the **Scalyz 30 Days Job-Ready Challenge** — a public, community-driven assignment designed to push you beyond tutorials and into **real engineering work**.
-
-All submissions are **public**.
-
-- **Approved solutions** are **tagged** in the repository.
-- **Current work** is visible in **open Pull Requests** with active discussions.
-
-**Your role:** behave like a professional engineer — read existing discussions, learn from others, contribute ideas, and deliver your own solution.
+The automation flow is **idempotent** — you can run it multiple times without breaking or duplicating resources.
 
 ---
 
-## 💬 How to Participate
+## ✨ Features
+- ✅ Dedicated non-root user with sudo privileges and SSH key-based login  
+- ✅ Root SSH login disabled  
+- ✅ Security hardening with **fail2ban**  
+- ✅ Latest stable **Docker** installed and configured  
+- ✅ Deploys a sample **containerized Flask app**  
+- ✅ Docker log rotation enabled (`max-size`, `max-file`)  
+- ✅ Safe re-runs (idempotency ensured)  
 
-1. **Read ongoing discussions** in existing Pull Requests.
-2. **Create issues** if you need help or spot potential improvements.
-3. Ask for guidance **directly in the Scalyz community** or by commenting on PRs.
-4. Submit your solution via Pull Request for review.
+## 📂 Repository Structure
 
-> 💡 This is a **public community assignment**.  
-> The goal is for you to **experience the full engineering workflow**: reading requirements, collaborating, solving problems, and proving — to yourself and others — that you can do the job.
+.
+├── ansible
+│   ├── inventory.ini
+│   ├── playbooks
+│   │   └── site.yml
+│   ├── roles
+│   │   ├── app
+│   │   │   └── tasks
+│   │   │       └── main.yml
+│   │   ├── docker
+│   │   │   ├── handlers
+│   │   │   │   └── main.yml
+│   │   │   ├── tasks
+│   │   │   │   └── main.yml
+│   │   │   └── templates
+│   │   │       └── daemon.json.j2
+│   │   ├── fail2ban
+│   │   │   ├── handlers
+│   │   │   │   └── main.yml
+│   │   │   ├── tasks
+│   │   │   │   └── main.yml
+│   │   │   └── templates
+│   │   │       └── jail.local.j2
+│   │   ├── ssh
+│   │   │   ├── handlers
+│   │   │   │   └── main.yml
+│   │   │   ├── tasks
+│   │   │   │   └── main.yml
+│   │   │   └── templates
+│   │   │       └── sshd_config.j2
+│   │   └── users
+│   │       └── tasks
+│   │           └── main.yml
+│   └── vars
+│       └── defaults.yml
+├── ansible.cfg
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── docker
+│   └── app
+│       ├── app.py
+│       └── Dockerfile
+├── docs
+│   └── decision-log.md
+├── LICENSE
+├── README.md
+├── scripts
+├── SECURITY.md
+└── SUPPORT.md
 
----
-
-## 📝 Assignment Title
-
-**Mission:** Automate the bootstrap of a fresh Ubuntu server, secure it, install core tools, deploy a sample containerized app, and ensure the process is **idempotent** and **repeatable**.
-
----
-
-## 🎯 Problem Statement
-
-Our fictional client is rolling out new apps across multiple environments.  
-Their manual deployment process is slow, inconsistent, and error-prone.
-
-They need **one reusable automation flow** that:
-
-- Works on any fresh Ubuntu 24.04 server.
-- Configures security and access.
-- Deploys a containerized sample app.
-- Can be re-run safely without breaking anything.
-
----
-
-## ✅ Requirements
-
-Your automation must:
-
-- Create a dedicated user with `sudo` privileges and SSH key-based login.
-- Disable root SSH login.
-- Install and configure:
-  - Docker (latest stable)
-  - fail2ban
-- Deploy a containerized sample app (provided or self-built).
-- Configure log rotation and ensure logs remain clean.
-- Be **idempotent** — multiple runs must not cause duplication or errors.
-
----
-
-## 📦 Structure
-
-You will work inside the provided repo structure:
-
-```
-
-infra-automation-challenge/
-├── ansible/              # Or scripts/ if using Bash
-│   ├── roles/
-│   ├── playbooks/
-│   └── vars/
-├── docker/
-│   └── app/
-├── docs/
-├── scripts/
-└── tests/
-
-```
 
 ---
 
-## ⚙️ Constraints
+## ⚙️ Prerequisites
+- Control machine:
+  - Ubuntu/Debian or macOS
+  - Python 3.10+
+  - [Ansible](https://docs.ansible.com/) `>= 2.14`
+  - Community collection for Docker:
+    ```bash
+    ansible-galaxy collection install community.docker
+    pip install docker
+    ```
 
-- Use your own local VM or any free-tier cloud environment.
-- No hardcoded environment-specific values or secrets.
-- All configurable variables must be in one documented file.
-- Automation must run **headless** (no manual prompts).
-
----
-
-## 🔍 Evaluation Process
-
-1. Submit a Pull Request to this repository.
-2. **GitHub Actions** will:
-   - Lint and validate syntax.
-   - Check idempotency.
-   - Verify the app is deployed and reachable.
-3. **Community Review**:
-   - At least 2 peers review your PR.
-   - Feedback focuses on code quality, maintainability, security, and correctness.
-4. **Approval & Tagging**:
-   - Approved PRs are tagged and merged into the main branch.
+- Target machines:
+  - Fresh Ubuntu 24.04
+  - Accessible via SSH with a user that has `sudo` privileges 
 
 ---
 
-## 📌 Tips for Success
+## 🔑 SSH Keys
+1. Generate a key pair on your control machine:
+   ```bash
+   ssh-keygen -t rsa
+2. Provide the public key when running the playbook (see below)
 
-- Review existing PRs before starting — you’ll learn faster.
-- Ask questions in the Scalyz community.
-- Document your decisions in `docs/decision-log.md`.
-- Keep commits small and descriptive.
-- Remember: this is about **building the habit** of delivering professional-grade work.
+🚀 Usage
+1. Configure inventory
 
----
+Edit ansible/inventory.ini:
 
-## 🚀 Your Next Step
+[webservers]
+server1 ansible_host=1.2.3.4 ansible_user=ubuntu ansible_private_key_file=~/.ssh/mykey.pem
 
-- Fork the repo:
-  ```bash
-  git clone https://github.com/scalyzcommunity/infra-automation-challenge.git
-  ```
+2. Run the playbook
 
-* Work on your solution locally.
-* Submit your PR when ready.
+# Load your public key dynamically to avoid hardcoding
+PUBKEY=$(cat ~/.ssh/id_rsa.pub)
 
-Let’s see what you can build.
-Prove it — to the community, to future employers, and to yourself.
+ansible-playbook ansible/playbooks/site.yml -i ansible/inventory.ini  --extra-vars "deploy_ssh_pubkey='${PUBKEY}'"
 
----
+3. Verify deployment
 
-**— Scalyz Community**
-_Engineer. Collaborate. Deliver._
+Run this command:
 
----
+curl http://server:port 
 
-## ✅ Pre-Submission Checklist
+Expected output:
 
-Before you open a Pull Request, confirm that you have completed all items below.  
-**Tip:** Copy this checklist into your PR description and tick each item.
+{"message":"Hello from sample-app","status":"ok"}
 
-### 🔹 Functional Requirements
 
-- [ ] Automation runs successfully on a fresh Ubuntu 24.04 server without manual intervention.
-- [ ] A dedicated `sudo` user is created with SSH key-based login.
-- [ ] Root SSH login is disabled.
-- [ ] All required packages (Docker, fail2ban) are installed and configured.
-- [ ] The sample containerized app is deployed and accessible on the documented port.
-- [ ] Logs are rotated and remain clean after deployment.
+⚙️ Configuration Variables
 
-### 🔹 Idempotency
+All configurable variables are centralized in ansible/vars/defaults.yml.
 
-- [ ] Running the automation multiple times produces the same end state without errors or duplication.
-- [ ] Existing configurations are updated instead of re-created.
-
-### 🔹 Code Quality & Structure
-
-- [ ] File and folder structure follows the provided repository layout.
-- [ ] All configurable variables are in one documented vars file.
-- [ ] No hardcoded environment-specific values or secrets.
-- [ ] Code is modular, readable, and free of unused files.
-
-### 🔹 Documentation
-
-- [ ] `README.md` includes clear setup and execution instructions.
-- [ ] `docs/decision-log.md` explains tool choices and key decisions.
-- [ ] All commands, ports, and variables are documented for future maintainers.
-
-### 🔹 Git & Collaboration
-
-- [ ] Commits are small and descriptive.
-- [ ] Branch name is descriptive (e.g., `feature/automation-bootstrap`).
-- [ ] I have reviewed at least one existing PR in the repository.
-- [ ] I am ready to respond to reviewer feedback in the PR discussion.
-
----
-
-**Reminder:** This is a public community assignment.  
-Approved solutions will be tagged and remain visible as part of your **public engineering portfolio**.
+Override at runtime with --extra-vars if needed.

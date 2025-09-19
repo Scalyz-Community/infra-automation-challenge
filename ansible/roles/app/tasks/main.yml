@@ -1,0 +1,77 @@
+# made by Didier MBETSI didier.mbetsi@gmail.com
+- name: Ensure python3-pip and build dependencies
+  apt:
+    name:
+      - python3-pip
+      - build-essential
+    state: present
+    update_cache: yes
+
+- name: Ensure python3-docker installed (for community.docker)
+  apt:
+    name: python3-docker
+    state: present
+    update_cache: yes
+
+- name: Install rsync on remote server
+  apt:
+    name: rsync
+    state: present
+    update_cache: yes
+
+- name: Copy Docker build context to remote server
+  synchronize:
+    src: "{{ playbook_dir }}/../../{{ app_build_path | default('docker/app') }}/"
+    dest: "/tmp/{{ app_image_name }}_build/"
+    recursive: yes
+  become: yes
+
+- name: Build the app docker image
+  community.docker.docker_image:
+    name: "{{ app_image_name }}"
+    tag: latest
+    source: build
+    build:
+      path: "/tmp/{{ app_image_name }}_build/"
+  register: build_result
+  
+
+- name: Ensure sample app container is running
+  community.docker.docker_container:
+    name: "{{ app_container_name }}"
+    image: "{{ app_image_name }}:latest"
+    restart_policy: always
+    published_ports:
+      - "{{ app_host_port }}:{{ app_container_port }}"
+    state: started
+    recreate: false   # do not force recreation unless image changed
+    env:
+      FLASK_ENV: production
+
+- name: Restart container if image changed
+  community.docker.docker_container:
+    name: "{{ app_container_name }}"
+    image: "{{ app_image_name }}:latest"
+    restart_policy: always
+    published_ports:
+      - "{{ app_host_port }}:{{ app_container_port }}"
+    state: started
+    recreate: true
+  when: build_result.changed
+
+
+- name: Add logrotate config for app (fallback)
+  copy:
+    dest: "{{ logrotate_app_conf }}"
+    content: |
+      /var/log/{{ app_name }}/*.log {
+          daily
+          rotate 7
+          compress
+          missingok
+          notifempty
+          create 0640 root adm
+      }
+    owner: root
+    group: root
+    mode: "0644"

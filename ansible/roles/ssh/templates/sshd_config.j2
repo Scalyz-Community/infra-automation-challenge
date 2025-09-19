@@ -1,0 +1,11 @@
+Port 22
+PermitRootLogin {{ permit_root_login_value }}
+PasswordAuthentication no
+ChallengeResponseAuthentication no
+UsePAM yes
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys
+PermitEmptyPasswords no
+AllowUsers {{ deploy_user }}
+Subsystem sftp /usr/lib/openssh/sftp-server
+# preserve other defaults if required (you can add AcceptEnv LANG LC_*)

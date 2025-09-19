@@ -1,0 +1,21 @@
+#made by Didier MBETSI didier.mbetsi@gmail.com
+- name: Install fail2ban
+  apt:
+    name: fail2ban
+    state: present
+    update_cache: yes
+
+- name: Deploy jail.local template
+  template:
+    src: jail.local.j2
+    dest: /etc/fail2ban/jail.local
+    owner: root
+    group: root
+    mode: "0644"
+  notify: restart fail2ban
+
+- name: Ensure fail2ban enabled and running
+  systemd:
+    name: fail2ban
+    enabled: yes
+    state: restarted

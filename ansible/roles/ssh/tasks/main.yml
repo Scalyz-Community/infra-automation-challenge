@@ -1,0 +1,31 @@
+# made by Didier MBETSI didier.mbetsi@gmail.com
+- name: Ensure OpenSSH server is installed
+  apt:
+    name: openssh-server
+    state: present
+    update_cache: yes
+
+- name: Backup existing sshd_config
+  copy:
+    src: /etc/ssh/sshd_config
+    dest: /etc/ssh/sshd_config.orig
+    remote_src: yes
+    force: no
+  ignore_errors: yes
+
+- name: Deploy sshd_config template
+  template:
+    src: sshd_config.j2
+    dest: /etc/ssh/sshd_config
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart ssh
+
+- name: Ensure SSH service enabled and started
+  systemd:
+    name: ssh
+    state: restarted
+    enabled: yes
+
+# handlers

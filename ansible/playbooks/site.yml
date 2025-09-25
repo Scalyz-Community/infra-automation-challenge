@@ -1,0 +1,19 @@
+#made by Didier MBETSI didier.mbetsi@gmail.com
+- name: Provision Ubuntu 24.04 servers and deploy sample app
+  hosts: all
+  become: true
+  vars_files:
+    - ../vars/defaults.yml
+
+#  pre_tasks:
+#    - name: Fail if deploy_ssh_pubkey not provided
+#      fail:
+#        msg: "deploy_ssh_pubkey must be provided (either in defaults.yml or via --extra-vars)."
+#      when: deploy_ssh_pubkey == ""
+
+  roles:
+    - users
+    - ssh
+    - docker
+    - fail2ban
+    - app

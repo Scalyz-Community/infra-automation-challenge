@@ -1,0 +1,47 @@
+# Documented: change values or pass via --extra-vars for environment-specific overrides
+
+#first connexion
+IP_server: "192.168.128.155"
+first_user: "ubuntu"
+
+# Dedicated user to create
+deploy_user: "deployer"
+deploy_user_uid: 1500
+deploy_user_shell: "/bin/bash"
+deploy_user_groups: "sudo"
+deploy_user_password: ""           # leave empty: we rely on SSH key (hashed password optional)
+deploy_user_home: "/home/{{ deploy_user }}"
+
+# Public key for the deploy user.
+# Best practice: pass via --extra-vars "deploy_ssh_pubkey='{{ lookup('file','~/.ssh/id_rsa.pub') }}'"
+# Or set an absolute path and use lookup in playbook.
+deploy_ssh_pubkey: ""
+
+# Docker container settings
+app_name: "sample-app"
+app_image_name: "sample-app-image"
+app_container_name: "sample-app"
+app_container_port: 8080
+app_host_port: 8080
+
+# Docker image build context relative to repo root
+app_build_path: "docker/app" # when roles/app runs from ansible/roles/app
+
+# Docker daemon default logging options (applied to /etc/docker/daemon.json)
+docker_log_opts:
+  max-size: "10m"
+  max-file: "3"
+
+# Fail2ban
+fail2ban_jail_local:
+  enabled: true
+
+# SSH config
+disable_root_ssh: true
+permit_root_login_value: "no"
+
+# Misc
+timezone: "UTC"
+
+# Logrotate fallback path for non-docker logs (optional)
+logrotate_app_conf: "/etc/logrotate.d/{{ app_name }}"

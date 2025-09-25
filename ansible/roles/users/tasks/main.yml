@@ -1,0 +1,35 @@
+# made by Didier MBETSI didier.mbetsi@gmail.com
+- name: Ensure deploy user exists
+  ansible.builtin.user:
+    name: "{{ deploy_user }}"
+    comment: "Deployment user"
+    uid: "{{ deploy_user_uid }}"
+    groups: "{{ deploy_user_groups }}"
+    shell: "{{ deploy_user_shell }}"
+    home: "{{ deploy_user_home }}"
+    create_home: yes
+    password: "{{ deploy_user_password | default(omit) }}"
+    state: present
+
+- name: Ensure .ssh directory exists for deploy user
+  file:
+    path: "{{ deploy_user_home }}/.ssh"
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: "0700"
+    state: directory
+
+- name: Install authorized key for deploy user
+  authorized_key:
+    user: "{{ deploy_user }}"
+    key: "{{ deploy_ssh_pubkey }}"
+    state: present
+
+- name: Allow deploy user to sudo without password (if desired)
+  copy:
+    dest: "/etc/sudoers.d/{{ deploy_user }}"
+    content: "{{ deploy_user }} ALL=(ALL) NOPASSWD:ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+  when: deploy_user is defined

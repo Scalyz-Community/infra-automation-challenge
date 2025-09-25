@@ -1,5 +1,9 @@
 # Documented: change values or pass via --extra-vars for environment-specific overrides
 
+#first connexion
+IP_server: "192.168.128.155"
+first_user: "ubuntu"
+
 # Dedicated user to create
 deploy_user: "deployer"
 deploy_user_uid: 1500

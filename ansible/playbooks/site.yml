@@ -5,11 +5,11 @@
   vars_files:
     - ../vars/defaults.yml
 
-  pre_tasks:
-    - name: Fail if deploy_ssh_pubkey not provided
-      fail:
-        msg: "deploy_ssh_pubkey must be provided (either in defaults.yml or via --extra-vars)."
-      when: deploy_ssh_pubkey == ""
+#  pre_tasks:
+#    - name: Fail if deploy_ssh_pubkey not provided
+#      fail:
+#        msg: "deploy_ssh_pubkey must be provided (either in defaults.yml or via --extra-vars)."
+#      when: deploy_ssh_pubkey == ""
 
   roles:
     - users

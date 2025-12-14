@@ -1,0 +1,11 @@
+- name: Provisionnement et déploiement serveur
+  hosts: app_servers
+  become: true
+  vars_files:
+    - "../vars/main.yml"
+  roles:
+    - role: common
+      become: yes
+    - role: docker
+      become: yes
+    - role: app

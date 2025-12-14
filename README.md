@@ -182,3 +182,17 @@ Before you open a Pull Request, confirm that you have completed all items below.
 
 **Reminder:** This is a public community assignment.  
 Approved solutions will be tagged and remain visible as part of your **public engineering portfolio**.
+
+---
+
+## 👥 Contributors
+
+This project has been developed and maintained by:
+
+| Name | Role | GitHub |
+|------|------|--------|
+| **Noumabeu Moutacdie Jordan** | Lead Contributor | [@prncnano2000](https://github.com/prncnano2000) |
+
+### Contributions
+
+- **Noumabeu Moutacdie Jordan**: Complete Ansible automation setup, Docker containerization, documentation, and infrastructure-as-code implementation.

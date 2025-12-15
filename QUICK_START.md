@@ -71,10 +71,11 @@ The playbook will:
 1. ✅ Gather facts about the server
 2. ✅ Update APT cache and install required packages
 3. ✅ Create a `deploy` user with sudo access
-4. ✅ Install Docker
-5. ✅ Copy the application files
-6. ✅ Build the Docker image
-7. ✅ Launch the containerized app on port 80
+4. ✅ Install Docker with JSON logging configuration
+5. ✅ Configure log rotation for fail2ban and Docker
+6. ✅ Copy the application files
+7. ✅ Build the Docker image
+8. ✅ Launch the containerized app on port 80
 
 ```
 PLAY [Provisionnement et déploiement serveur] ***
@@ -146,6 +147,7 @@ infra-automation-challenge/
 │   │   ├── common/             # OS setup, user creation
 │   │   ├── docker/             # Docker installation
 │   │   └── app/                # App deployment
+│   │   └── logging/            # App deployment
 │   └── vars/
 │       └── main.yml            # Global variables
 └── docker/

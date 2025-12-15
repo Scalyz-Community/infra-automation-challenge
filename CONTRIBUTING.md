@@ -24,9 +24,10 @@ This project automates the complete bootstrap and deployment of a **containerize
 
 1. **System Setup** → Updates packages, installs dependencies
 2. **User Management** → Creates a `deploy` user with sudo access
-3. **Docker Installation** → Sets up Docker daemon
-4. **Application Deployment** → Builds and runs a containerized app
-5. **Idempotency** → Safe to re-run without breaking anything
+3. **Docker Installation** → Sets up Docker daemon with JSON logging
+4. **Log Rotation** → Configures fail2ban and Docker log rotation
+5. **Application Deployment** → Builds and runs a containerized app
+6. **Idempotency** → Safe to re-run without breaking anything
 
 ### Use Cases
 
@@ -160,6 +161,14 @@ infra-automation-challenge/
 │   │   │   └── tasks/
 │   │   │       └── main.yml         # Docker installation & daemon setup
 │   │   │
+│   │   ├── logging/
+│   │   │   ├── tasks/
+│   │   │   │   └── main.yml         # Log rotation configuration
+│   │   │   ├── handlers/
+│   │   │   │   └── main.yml         # Docker service restart handler
+│   │   │   └── templates/
+│   │   │       └── fail2ban.logrotate.j2  # Log rotation template
+│   │   │
 │   │   └── app/
 │   │       └── tasks/
 │   │           └── main.yml         # Copy app, build image, run container
@@ -201,9 +210,10 @@ The main orchestration file that runs roles in order:
   become: yes  # Run with sudo privileges
 
   roles:
-    - common   # Step 1: System setup
-    - docker   # Step 2: Docker installation
-    - app      # Step 3: Application deployment
+    - role: common   # Step 1: System setup
+    - role: docker   # Step 2: Docker installation
+    - role: logging  # Step 3: Log rotation configuration
+    - role: app      # Step 4: Application deployment
 ```
 
 ### 3. Roles (Reusable Task Blocks)
@@ -268,6 +278,66 @@ Installs and starts Docker:
 - Installs `docker.io` package
 - Starts the Docker daemon
 - Enables Docker to auto-start on reboot
+
+#### **Role: `logging`**
+
+Configures log rotation for fail2ban and Docker:
+
+```yaml
+---
+- name: Configurer la rotation des logs fail2ban
+  template:
+    src: fail2ban.logrotate.j2
+    dest: /etc/logrotate.d/fail2ban
+    mode: '0644'
+
+- name: Configurer les logs Docker
+  copy:
+    dest: /etc/docker/daemon.json
+    content: |
+      {
+        "log-driver": "json-file",
+        "log-opts": {
+          "max-size": "10m",
+          "max-file": "3"
+        }
+      }
+    mode: '0644'
+  notify: restart docker
+```
+
+**Handlers** (`handlers/main.yml`):
+
+```yaml
+---
+- name: restart docker
+  service:
+    name: docker
+    state: restarted
+```
+
+**Log Rotation Template** (`templates/fail2ban.logrotate.j2`):
+
+```jinja
+/var/log/fail2ban.log {
+    weekly
+    rotate 4
+    missingok
+    notifempty
+    compress
+    delaycompress
+    postrotate
+        systemctl reload fail2ban > /dev/null 2>&1 || true
+    endscript
+}
+```
+
+**What it does:**
+- Configures fail2ban logs to rotate weekly, keeping 4 rotations
+- Sets Docker to use JSON file logging driver with size limits
+- Limits Docker logs to max 10MB per file and max 3 files
+- Automatically restarts Docker when log configuration changes
+- Ensures logs don't consume disk space over time
 
 #### **Role: `app`**
 

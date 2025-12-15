@@ -57,7 +57,8 @@ Your automation must:
 - Disable root SSH login.
 - Install and configure:
   - Docker (latest stable)
-  - fail2ban
+  - fail2ban for security monitoring
+  - Log rotation for fail2ban and Docker logs
 - Deploy a containerized sample app (provided or self-built).
 - Configure log rotation and ensure logs remain clean.
 - Be **idempotent** — multiple runs must not cause duplication or errors.

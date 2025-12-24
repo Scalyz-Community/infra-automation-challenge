@@ -1,0 +1,19 @@
+---
+- name: Bootstrap and Deploy Sample App
+  hosts: servers
+  become: true
+  vars_files:
+    - ../vars/main.yml
+
+  roles:
+    # 1. Setup User (Create sudo user, SSH keys)
+    - common
+    
+    # 2. Hardening (Fail2ban, Disable Root SSH)
+    - security
+    
+    # 3. Infrastructure (Install Docker)
+    - docker
+    
+    # 4. Deployment (Build & Run App)
+    - app

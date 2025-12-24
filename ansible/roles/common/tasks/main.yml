@@ -1,0 +1,28 @@
+---
+- name: Ensure the deploy user group exists
+  group:
+    name: "{{ deploy_user }}"
+    state: present
+
+- name: Create the dedicated deploy user
+  user:
+    name: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    groups: sudo
+    append: yes
+    shell: /bin/bash
+    state: present
+
+- name: Set up authorized key for the deploy user
+  authorized_key:
+    user: "{{ deploy_user }}"
+    state: present
+    key: "{{ lookup('file', ssh_public_key_path) }}"
+
+- name: Allow sudo group to have passwordless sudo
+  lineinfile:
+    path: /etc/sudoers
+    state: present
+    regexp: '^%sudo'
+    line: '%sudo ALL=(ALL) NOPASSWD:ALL'
+    validate: 'visudo -cf %s'

@@ -1,0 +1,11 @@
+# User Management
+deploy_user: "deployer"
+ssh_public_key_path: "{{ lookup('env', 'HOME') }}/.ssh/id_rsa.pub"
+
+# Security
+ssh_port: 22
+
+# Docker App
+app_name: "sample-demo-app"
+app_port: 5000
+docker_image_tag: "latest"

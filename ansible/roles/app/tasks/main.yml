@@ -1,0 +1,39 @@
+---
+- name: Create app directory
+  file:
+    path: "/opt/{{ app_name }}"
+    state: directory
+    mode: '0755'
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+
+- name: Copy app files to server
+  copy:
+    src: "../../docker/app/"
+    dest: "/opt/{{ app_name }}/"
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: '0644'
+
+- name: Build app Docker image
+  community.docker.docker_image:
+    name: "{{ app_name }}"
+    tag: "{{ docker_image_tag }}"
+    source: build
+    build:
+      path: "/opt/{{ app_name }}"
+    state: present
+    force_source: yes
+
+- name: Run app container
+  community.docker.docker_container:
+    name: "{{ app_name }}"
+    image: "{{ app_name }}:{{ docker_image_tag }}"
+    state: started
+    restart_policy: always
+    ports:
+      - "{{ app_port }}:5000"
+    log_driver: json-file
+    log_options:
+      max-size: "10m"
+      max-file: "3"

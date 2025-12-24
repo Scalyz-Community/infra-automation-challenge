@@ -1,0 +1,25 @@
+---
+- name: Install security packages
+  apt:
+    name:
+      - fail2ban
+      - openssh-server
+    state: present
+    update_cache: yes
+
+- name: Ensure services are running and enabled
+  service:
+    name: "{{ item }}"
+    state: started
+    enabled: yes
+  loop:
+    - fail2ban
+    - ssh
+
+- name: Disable Root SSH Login
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?PermitRootLogin'
+    line: 'PermitRootLogin no'
+    state: present
+  notify: Restart SSH
